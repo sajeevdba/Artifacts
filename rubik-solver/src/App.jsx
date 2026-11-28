@@ -14,7 +14,8 @@ import {
   randomState,
   rotateGrid,
   stateToFaces,
-  validateFaces,
+  diagnoseFaces,
+  suggestFix,
 } from './lib/cube.js'
 import { solve, warmUpSolver } from './lib/solver.js'
 
@@ -96,6 +97,7 @@ function Scan({ index, faces, setFaces, calib, onNext, onBack, onJump }) {
   const setGrid = (g) => setFaces((f) => ({ ...f, [step.face]: g }))
 
   const showGrid = captured || noCamera
+  const sameCenter = grid[4] ? SCAN_STEPS.filter((s) => s.face !== step.face && faces[s.face][4] === grid[4]) : []
   const complete = grid.every(Boolean)
 
   return (
@@ -140,6 +142,11 @@ function Scan({ index, faces, setFaces, calib, onNext, onBack, onJump }) {
           <>
             {noCamera && !captured && <p className="text-sm text-amber-300 text-center max-w-sm">{noCamera}</p>}
             <p className="text-sm text-white/80 text-center">Tap any square that looks wrong, then pick its real color.</p>
+            {sameCenter.length > 0 && (
+              <p className="w-full max-w-sm rounded-2xl p-3 text-sm font-semibold bg-amber-500/15 ring-2 ring-amber-400 text-amber-50" role="status">
+                ⚠ This side&apos;s center is {COLORS[grid[4]].name}, the same as the {sameCenter.map((s) => s.title.toLowerCase()).join(' and ')}. Each side has a different center color, so check the center square or make sure you turned the cube.
+              </p>
+            )}
             <FaceGrid colors={grid} selected={selected} onTap={(i) => setSelected(i)} label={`${step.title} colors`} />
             {selected !== null && (
               <Palette
@@ -191,7 +198,13 @@ function Review({ faces, setFaces, onBack, onRescan, onSolved }) {
   const [sel, setSel] = useState(null) // { face, i }
   const [busy, setBusy] = useState(false)
   const [solveError, setSolveError] = useState(null)
-  const check = useMemo(() => validateFaces(faces), [faces])
+  const check = useMemo(() => diagnoseFaces(faces), [faces])
+  const fix = useMemo(() => (check.ok ? null : suggestFix(faces)), [check, faces])
+  const flagged = useMemo(() => {
+    const m = {}
+    for (const p of check.problems) for (const s of p.squares) (m[s.face] ||= new Set()).add(s.i)
+    return m
+  }, [check])
 
   async function doSolve() {
     setBusy(true)
@@ -219,14 +232,16 @@ function Review({ faces, setFaces, onBack, onRescan, onSolved }) {
               <div key={idx} className="flex flex-col items-center gap-0.5">
                 <button
                   type="button"
-                  className="text-[11px] font-bold text-white/80 underline underline-offset-2"
+                  className={`text-[11px] font-bold underline underline-offset-2 ${flagged[f] ? 'text-[#ff5fae]' : 'text-white/80'}`}
                   onClick={() => onRescan(SCAN_STEPS.findIndex((s) => s.face === f))}
                 >
+                  {flagged[f] ? '⚠ ' : ''}
                   {FACE_NAMES[f]}
                 </button>
                 <FaceGrid
                   size="md"
                   colors={faces[f]}
+                  flagged={flagged[f]}
                   selected={sel?.face === f ? sel.i : null}
                   onTap={(i) => setSel({ face: f, i })}
                 />
@@ -249,14 +264,33 @@ function Review({ faces, setFaces, onBack, onRescan, onSolved }) {
             }}
           />
         )}
-        <div
-          className={`w-full max-w-sm rounded-2xl p-4 font-semibold ${
-            check.ok ? 'bg-emerald-500/15 ring-2 ring-emerald-400 text-emerald-200' : 'bg-amber-500/15 ring-2 ring-amber-400 text-amber-100'
-          }`}
-          role="status"
-        >
-          {check.ok ? '✓ This looks like a real cube. Ready to solve!' : `⚠ ${check.error}`}
-        </div>
+        {check.ok ? (
+          <div className="w-full max-w-sm rounded-2xl p-4 font-semibold bg-emerald-500/15 ring-2 ring-emerald-400 text-emerald-200" role="status">
+            ✓ This looks like a real cube. Ready to solve!
+          </div>
+        ) : (
+          <div className="w-full max-w-sm flex flex-col gap-2" role="status">
+            <p className="text-sm font-bold text-[#ff5fae]">
+              {check.problems.length === 1 ? 'One problem to fix' : `${check.problems.length} problems to fix`}. Problem squares have a pink outline.
+            </p>
+            {fix && (
+              <div className="rounded-2xl p-4 bg-white text-black">
+                <div className="text-xs font-black uppercase tracking-wide text-black/60">Suggested fix</div>
+                <p className="mt-1 font-semibold leading-snug">{fix.text}</p>
+                <Btn variant="accent" className="mt-3 w-full" onClick={() => { setFaces(fix.faces); setSel(null) }}>
+                  Apply this fix
+                </Btn>
+                <p className="mt-2 text-xs text-black/60">Check it against your cube. You can still change any square after.</p>
+              </div>
+            )}
+            {check.problems.map((p, n) => (
+              <div key={n} className="rounded-2xl p-4 bg-amber-500/15 ring-2 ring-amber-400 text-amber-50">
+                <div className="font-extrabold leading-snug">⚠ {p.title}</div>
+                <p className="mt-1 text-sm leading-snug text-amber-100/90">{p.detail}</p>
+              </div>
+            ))}
+          </div>
+        )}
         {solveError && <p className="text-red-300 text-sm">{solveError}</p>}
         <Btn variant="accent" className="w-full max-w-sm text-lg" disabled={!check.ok || busy} onClick={doSolve}>
           {busy ? 'Working out the shortest way…' : 'Solve it!'}

@@ -10,6 +10,7 @@ reusable skills, playbooks for repeat jobs, and memory that persists between run
   hooks/           guardrails (session-start, pre-tool-use, post-tool-use, stop)
   agents/          planner, researcher, builder, reviewer, router
   skills/          research, writing, design
+  app/             the actual app code (source, tests, package manifest)
   playbooks/       repeat jobs (content, product, growth)
   memory/          MEMORY.md = what the team learned
   run.sh           launch the team:  ./run.sh "your goal"

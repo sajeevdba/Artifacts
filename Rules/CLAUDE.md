@@ -10,6 +10,10 @@ TODO: describe what this project is for.
 3. `reviewer` finds weak spots before anything is called done.
 4. Repeat jobs follow `playbooks/`. Reusable abilities live in `skills/`.
 
+## Structure
+- All application code goes in `app/`. Never put app code in the project root.
+- Team config lives in `Rules/`, `hooks/`, `agents/`, `skills/`; do not mix app code into them.
+
 ## Style
 - Be concise and concrete. No filler.
 - Cite sources for factual claims.

@@ -1,0 +1,5 @@
+{
+  "name": "project-standard",
+  "description": "Standard project structure (Rules, hooks, agents, skills, app, playbooks, memory) applied to every new project",
+  "version": "1.0.0"
+}

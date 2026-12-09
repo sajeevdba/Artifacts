@@ -1,0 +1,11 @@
+{
+  "name": "my-standards",
+  "owner": { "name": "owner" },
+  "plugins": [
+    {
+      "name": "project-standard",
+      "source": "./plugin",
+      "description": "Standard project structure applied to every new project"
+    }
+  ]
+}

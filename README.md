@@ -17,3 +17,16 @@ Artifacts/
 ```
 
 Edit `Rules/CLAUDE.md` first: set the project goal and style rules.
+
+## Make it automatic for every project (one-time install)
+
+This repo also ships the standard as a Claude Code plugin (`plugin/`).
+
+```
+/plugin marketplace add sajeevdba/Artifacts
+/plugin install project-standard --marketplace sajeevdba/Artifacts
+```
+
+After that, in any folder: if it lacks `Rules/CLAUDE.md`, a session-start hook tells Claude to
+apply the structure first (the `/new-project` skill runs `plugin/scaffold.sh`), then build in `app/`.
+Manual use: `plugin/scaffold.sh <dir> "<goal>"`. The master template is `plugin/template/`.

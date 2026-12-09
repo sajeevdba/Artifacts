@@ -8,7 +8,7 @@ TODO: describe what this project is for.
 1. `router` picks the next step.
 2. `planner` writes the plan. `researcher` finds facts. `builder` writes the draft.
 3. `reviewer` finds weak spots before anything is called done.
-4. Repeat jobs follow `playbooks/`. Reusable abilities live in `Rules/skills/`.
+4. Repeat jobs follow `playbooks/`. Reusable abilities live in `skills/`.
 
 ## Style
 - Be concise and concrete. No filler.

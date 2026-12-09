@@ -12,5 +12,5 @@ cp -a --update=none "$src"/. "$dst"/ 2>/dev/null || cp -an "$src"/. "$dst"/ 2>/d
 if [ ! -s "$dst/README.md" ] || [ "$(wc -c < "$dst/README.md")" -lt 40 ] || grep -q '{{PROJECT_NAME}}' "$dst/README.md"; then
   sed "s/{{PROJECT_NAME}}/$name/g" "$src/README.md" > "$dst/README.md"
 fi
-chmod +x "$dst"/run.sh "$dst"/Rules/hooks/*.sh
+chmod +x "$dst"/run.sh "$dst"/hooks/*.sh
 echo "Structure applied to $dst (project: $name)"

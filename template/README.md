@@ -5,12 +5,11 @@ reusable skills, playbooks for repeat jobs, and memory that persists between run
 
 ```
 {{PROJECT_NAME}}/
-  Rules/           (also linked as .claude/ so Claude Code finds it)
-    CLAUDE.md        rules + style
-    settings.json    permissions + hook wiring
-    hooks/           guardrails (session-start, pre-tool-use, post-tool-use, stop)
-    agents/          planner, researcher, builder, reviewer, router
-    skills/          research, writing, design
+  Rules/           CLAUDE.md (rules + style) and settings.json (permissions + hook wiring)
+                   (also linked as .claude/ so Claude Code finds it)
+  hooks/           guardrails (session-start, pre-tool-use, post-tool-use, stop)
+  agents/          planner, researcher, builder, reviewer, router
+  skills/          research, writing, design
   playbooks/       repeat jobs (content, product, growth)
   memory/          MEMORY.md = what the team learned
   run.sh           launch the team:  ./run.sh "your goal"
